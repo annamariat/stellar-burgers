@@ -10,5 +10,6 @@ export const ModalOverlayUI = ({
   <div
     className={`${styles.overlay} ${isClosing ? styles.overlayClosing : ''}`}
     onClick={onClick}
+    data-testid="modal-overlay"
   />
 );
