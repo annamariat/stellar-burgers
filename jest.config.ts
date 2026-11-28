@@ -5,6 +5,9 @@ const config: Config = {
   testEnvironment: 'node',
   roots: ['<rootDir>/src'],
   testMatch: ['**/*.test.ts'],
+  /* Отчёт о покрытии: npm run test:coverage */
+  collectCoverageFrom: ['src/services/slices/**/*.ts', '!src/services/slices/**/__tests__/**'],
+  coverageReporters: ['text', 'html'],
   moduleNameMapper: {
     '^@api$': '<rootDir>/src/utils/burger-api',
     '^@api/(.*)$': '<rootDir>/src/utils/burger-api/$1',
