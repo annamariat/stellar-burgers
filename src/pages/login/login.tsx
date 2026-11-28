@@ -3,6 +3,7 @@ import { clearUserErrors, loginUser } from '@slices/userSlice';
 import { LoginUI } from '@ui-pages';
 import { type SyntheticEvent, useEffect, useState } from 'react';
 
+import { useMetrika } from '@hooks/useMetrika';
 import { useDispatch, useSelector } from '@services/store';
 
 export const Login = (): React.JSX.Element => {
@@ -10,6 +11,7 @@ export const Login = (): React.JSX.Element => {
   const error = useSelector(selectAuthError);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const reachGoal = useMetrika();
 
   /* Сбрасываем старую ошибку при открытии страницы */
   useEffect(() => {
@@ -18,7 +20,11 @@ export const Login = (): React.JSX.Element => {
 
   const handleSubmit = (e: SyntheticEvent): void => {
     e.preventDefault();
-    void dispatch(loginUser({ email, password }));
+    /* Ошибку входа показывает слайс через selectAuthError */
+    void dispatch(loginUser({ email, password }))
+      .unwrap()
+      .then(() => reachGoal('login_success'))
+      .catch(() => undefined);
   };
 
   return (

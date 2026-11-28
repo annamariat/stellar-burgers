@@ -8,6 +8,7 @@ import { BurgerConstructorUI } from '@ui';
 import { useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+import { useMetrika } from '@hooks/useMetrika';
 import { useDispatch, useSelector } from '@services/store';
 
 import type { TConstructorIngredient } from '@utils-types';
@@ -20,9 +21,12 @@ export const BurgerConstructor = (): React.JSX.Element | null => {
   const orderRequest = useSelector(selectOrderRequest);
   const orderModalData = useSelector(selectOrderModalData);
   const user = useSelector(selectUser);
+  const reachGoal = useMetrika();
 
   const onOrderClick = (): void => {
     if (!constructorItems.bun || orderRequest) return;
+
+    reachGoal('order_click');
 
     if (!user) {
       void navigate('/login', { state: { from: location } });
@@ -38,6 +42,7 @@ export const BurgerConstructor = (): React.JSX.Element | null => {
     void dispatch(createOrder(ids))
       .unwrap()
       .then(() => {
+        reachGoal('order_success');
         dispatch(resetConstructor());
         void dispatch(fetchFeed());
         void dispatch(fetchProfileOrders());

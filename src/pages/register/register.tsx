@@ -3,6 +3,7 @@ import { clearUserErrors, registerUser } from '@slices/userSlice';
 import { RegisterUI } from '@ui-pages';
 import { type SyntheticEvent, useEffect, useState } from 'react';
 
+import { useMetrika } from '@hooks/useMetrika';
 import { useDispatch, useSelector } from '@services/store';
 
 export const Register = (): React.JSX.Element => {
@@ -11,6 +12,7 @@ export const Register = (): React.JSX.Element => {
   const [userName, setUserName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const reachGoal = useMetrika();
 
   useEffect(() => {
     dispatch(clearUserErrors());
@@ -18,7 +20,11 @@ export const Register = (): React.JSX.Element => {
 
   const handleSubmit = (e: SyntheticEvent): void => {
     e.preventDefault();
-    void dispatch(registerUser({ name: userName, email, password }));
+    /* Ошибку регистрации показывает слайс через selectAuthError */
+    void dispatch(registerUser({ name: userName, email, password }))
+      .unwrap()
+      .then(() => reachGoal('register_success'))
+      .catch(() => undefined);
   };
 
   return (

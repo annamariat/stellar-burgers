@@ -26,6 +26,7 @@ import { Preloader } from '@ui';
 import { useEffect } from 'react';
 import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 
+import { useMetrikaPageViews } from '@hooks/useMetrika';
 import { useDispatch, useSelector } from '@services/store';
 
 import type { Location } from 'react-router-dom';
@@ -75,6 +76,8 @@ const App = (): React.JSX.Element => {
   const dispatch = useDispatch();
   const isLoading = useSelector(selectIngredientsLoading);
   const error = useSelector(selectIngredientsError);
+
+  useMetrikaPageViews();
 
   const background = (location.state as { background?: Location } | null)?.background;
 
