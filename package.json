@@ -26,6 +26,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
+    "@annamariat/react-animated-modal": "github:annamariat/react-animated-modal#v1.0.0",
     "@babel/runtime": "^7.28.4",
     "@krgaa/react-developer-burger-ui-components": "^1.3.0",
     "@reduxjs/toolkit": "^2.15.0",
