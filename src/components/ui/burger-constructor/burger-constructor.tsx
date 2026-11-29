@@ -5,11 +5,60 @@ import {
   CurrencyIcon,
 } from '@krgaa/react-developer-burger-ui-components';
 import { Preloader, OrderDetailsUI } from '@ui';
+import { useRef } from 'react';
+import { CSSTransition, TransitionGroup } from 'react-transition-group';
 
 import type { BurgerConstructorUIProps } from './type';
 import type { TConstructorIngredient } from '@utils-types';
+import type { CSSTransitionProps } from 'react-transition-group/CSSTransition';
 
 import styles from './burger-constructor.module.css';
+
+/* Должно совпадать с длительностью transition в CSS */
+const FILLING_ANIMATION_MS = 300;
+
+const fillingClassNames = {
+  enter: styles.fillingEnter,
+  enterActive: styles.fillingEnterActive,
+  exit: styles.fillingExit,
+  exitActive: styles.fillingExitActive,
+};
+
+type TAnimatedFillingProps = Partial<CSSTransitionProps<HTMLLIElement>> & {
+  item: TConstructorIngredient;
+  index: number;
+  totalItems: number;
+};
+
+/**
+ * Начинка с анимацией появления и удаления.
+ * TransitionGroup передаёт сюда служебные пропсы (`in`, `onExited`),
+ * а мы прокидываем их в CSSTransition вместе со своим nodeRef.
+ */
+const AnimatedFilling = ({
+  item,
+  index,
+  totalItems,
+  ...transitionProps
+}: TAnimatedFillingProps): React.JSX.Element => {
+  const nodeRef = useRef<HTMLLIElement>(null);
+
+  return (
+    <CSSTransition
+      {...transitionProps}
+      nodeRef={nodeRef}
+      timeout={FILLING_ANIMATION_MS}
+      classNames={fillingClassNames}
+    >
+      <BurgerConstructorElement
+        ingredient={item}
+        index={index}
+        totalItems={totalItems}
+        nodeRef={nodeRef}
+      />
+    </CSSTransition>
+  );
+};
 
 export const BurgerConstructorUI = ({
   constructorItems,
@@ -38,18 +87,19 @@ export const BurgerConstructorUI = ({
       </div>
     )}
     <ul className={styles.elements} data-testid="constructor-fillings">
-      {constructorItems.ingredients.length > 0 ? (
-        constructorItems.ingredients.map(
+      <TransitionGroup component={null}>
+        {constructorItems.ingredients.map(
           (item: TConstructorIngredient, index: number) => (
-            <BurgerConstructorElement
-              ingredient={item}
+            <AnimatedFilling
+              key={item.id}
+              item={item}
               index={index}
               totalItems={constructorItems.ingredients.length}
-              key={item.id}
             />
           )
-        )
-      ) : (
+        )}
+      </TransitionGroup>
+      {constructorItems.ingredients.length === 0 && (
         <li className={`${styles.noBuns} ml-8 mb-4 mr-5 text text_type_main-default`}>
           Выберите начинку
         </li>

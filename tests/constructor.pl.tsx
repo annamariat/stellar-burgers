@@ -58,6 +58,19 @@ test.describe('Страница конструктора бургера', () => 
       await expect(fillings).toContainText(cutlet.name);
       await expect(fillings).toContainText(sauce.name);
     });
+
+    test('удаляет начинку после анимации исчезновения', async ({ page }) => {
+      await addIngredient(page, cutlet._id);
+      await addIngredient(page, sauce._id);
+
+      const fillings = page.getByTestId('constructor-fillings');
+      const cutletItem = fillings.locator('li').filter({ hasText: cutlet.name });
+      await cutletItem.locator('.constructor-element__action svg').click();
+
+      /* Элемент сначала анимируется, а затем удаляется из DOM */
+      await expect(cutletItem).toHaveCount(0);
+      await expect(fillings).toContainText(sauce.name);
+    });
   });
 
   test.describe('модальное окно ингредиента', () => {

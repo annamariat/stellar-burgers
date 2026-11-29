@@ -15,9 +15,10 @@ export const BurgerConstructorElementUI = memo(function BurgerConstructorElement
   handleMoveUp,
   handleMoveDown,
   handleClose,
+  nodeRef,
 }: BurgerConstructorElementUIProps): React.JSX.Element {
   return (
-    <li className={`${styles.element} mb-4 mr-2`}>
+    <li className={`${styles.element} mb-4 mr-2`} ref={nodeRef}>
       <MoveButton
         handleMoveDown={handleMoveDown}
         handleMoveUp={handleMoveUp}

@@ -14,6 +14,7 @@ export const BurgerConstructorElement = memo(function BurgerConstructorElement({
   ingredient,
   index,
   totalItems,
+  nodeRef,
 }: BurgerConstructorElementProps): React.JSX.Element {
   const dispatch = useDispatch();
 
@@ -37,6 +38,7 @@ export const BurgerConstructorElement = memo(function BurgerConstructorElement({
       handleMoveUp={handleMoveUp}
       handleMoveDown={handleMoveDown}
       handleClose={handleClose}
+      nodeRef={nodeRef}
     />
   );
 });

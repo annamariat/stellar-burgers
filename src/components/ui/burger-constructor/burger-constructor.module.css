@@ -20,6 +20,44 @@
   align-items: center;
 }
 
+/* Анимация начинок (react-transition-group, 300ms — как FILLING_ANIMATION_MS) */
+
+.fillingEnter {
+  transform: translateX(32px) scale(0.96);
+  opacity: 0;
+}
+
+.fillingEnterActive {
+  transform: translateX(0) scale(1);
+  opacity: 1;
+  transition:
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 300ms ease-out;
+}
+
+.fillingExit {
+  max-height: 120px;
+  opacity: 1;
+}
+
+.fillingExitActive {
+  max-height: 0;
+  overflow: hidden;
+  transform: translateX(-32px);
+  opacity: 0;
+  transition:
+    transform 300ms ease-in,
+    opacity 300ms ease-in,
+    max-height 300ms ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fillingEnterActive,
+  .fillingExitActive {
+    transition: none;
+  }
+}
+
 .cost {
   display: flex;
   align-items: center;
