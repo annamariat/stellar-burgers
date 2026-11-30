@@ -167,4 +167,48 @@ test.describe('Оформление заказа', () => {
     await page.getByTestId('modal-close').click();
     await expect(modal).toHaveCount(0);
   });
+
+  test('кнопка неактивна, пока не выбрана булка', async ({ page }) => {
+    const orderButton = page.getByRole('button', { name: 'Оформить заказ' });
+    await addIngredient(page, cutlet._id);
+    await expect(orderButton).toBeDisabled();
+    await expect(page.getByTestId('burger-constructor')).toContainText(
+      'Чтобы оформить заказ, выберите булку'
+    );
+
+    await addIngredient(page, bun._id);
+    await expect(orderButton).toBeEnabled();
+  });
+
+  test('показывает ошибку сервера в модальном окне', async ({ page }) => {
+    await page.route('**/api/orders', (route) =>
+      route.fulfill({
+        status: 400,
+        json: { success: false, message: 'One or more ids provided are incorrect' },
+      })
+    );
+    await addIngredient(page, bun._id);
+    await page.getByRole('button', { name: 'Оформить заказ' }).click();
+
+    await expect(page.getByTestId('modal')).toContainText('Не удалось оформить заказ');
+    await expect(page.getByTestId('order-error')).toHaveText(
+      'One or more ids provided are incorrect'
+    );
+    /* Собранный бургер не потерялся */
+    await expect(page.getByTestId('constructor-bun-top')).toBeVisible();
+  });
+
+  test('при недействительном токене отправляет на вход', async ({ page }) => {
+    await page.route('**/api/orders', (route) =>
+      route.fulfill({
+        status: 403,
+        json: { success: false, message: 'invalid signature' },
+      })
+    );
+    await addIngredient(page, bun._id);
+    await page.getByRole('button', { name: 'Оформить заказ' }).click();
+
+    await expect(page).toHaveURL(/\/login$/);
+    expect(await page.evaluate(() => localStorage.getItem('refreshToken'))).toBeNull();
+  });
 });

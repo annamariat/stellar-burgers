@@ -9,3 +9,5 @@ export const selectProfileOrders = (state: RootState): TOrder[] =>
   state.orders.profileOrders;
 export const selectCurrentOrder = (state: RootState): TOrder | null =>
   state.orders.currentOrder;
+export const selectOrderError = (state: RootState): string | null =>
+  state.orders.orderError;

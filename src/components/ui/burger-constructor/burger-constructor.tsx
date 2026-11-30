@@ -65,6 +65,7 @@ export const BurgerConstructorUI = ({
   orderRequest,
   price,
   orderModalData,
+  orderError,
   onOrderClick,
   closeOrderModal,
 }: BurgerConstructorUIProps): React.JSX.Element => (
@@ -130,14 +131,38 @@ export const BurgerConstructorUI = ({
         <p className={`text ${styles.text} mr-2`}>{price}</p>
         <CurrencyIcon type="primary" />
       </div>
-      <Button htmlType="button" type="primary" size="large" onClick={onOrderClick}>
+      <Button
+        htmlType="button"
+        type="primary"
+        size="large"
+        disabled={!constructorItems.bun || orderRequest}
+        onClick={onOrderClick}
+      >
         Оформить заказ
       </Button>
     </div>
+    {!constructorItems.bun && (
+      <p
+        className={`${styles.hint} mt-4 mr-4 text text_type_main-default text_color_inactive`}
+      >
+        Чтобы оформить заказ, выберите булку
+      </p>
+    )}
 
     {orderRequest && (
       <Modal onClose={closeOrderModal} title={'Оформляем заказ...'}>
         <Preloader />
+      </Modal>
+    )}
+
+    {orderError && (
+      <Modal onClose={closeOrderModal} title="Не удалось оформить заказ">
+        <p
+          className="text text_type_main-default text_color_inactive pb-15"
+          data-testid="order-error"
+        >
+          {orderError}
+        </p>
       </Modal>
     )}
 

@@ -1,9 +1,14 @@
 import { selectConstructorItems } from '@selectors/constructorSelectors';
-import { selectOrderModalData, selectOrderRequest } from '@selectors/ordersSelectors';
+import {
+  selectOrderError,
+  selectOrderModalData,
+  selectOrderRequest,
+} from '@selectors/ordersSelectors';
 import { selectUser } from '@selectors/userSelectors';
 import { resetConstructor } from '@slices/constructorSlice';
 import { fetchFeed } from '@slices/feedSlice';
 import { clearOrderModal, createOrder, fetchProfileOrders } from '@slices/ordersSlice';
+import { resetSession } from '@slices/userSlice';
 import { BurgerConstructorUI } from '@ui';
 import { useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -13,6 +18,9 @@ import { useDispatch, useSelector } from '@services/store';
 
 import type { TConstructorIngredient } from '@utils-types';
 
+/* Ответы сервера, после которых нужно войти заново */
+const AUTH_ERROR = /jwt|token|signature|authori[sz]/i;
+
 export const BurgerConstructor = (): React.JSX.Element | null => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -20,6 +28,7 @@ export const BurgerConstructor = (): React.JSX.Element | null => {
   const constructorItems = useSelector(selectConstructorItems);
   const orderRequest = useSelector(selectOrderRequest);
   const orderModalData = useSelector(selectOrderModalData);
+  const orderError = useSelector(selectOrderError);
   const user = useSelector(selectUser);
   const reachGoal = useMetrika();
 
@@ -47,7 +56,12 @@ export const BurgerConstructor = (): React.JSX.Element | null => {
         void dispatch(fetchFeed());
         void dispatch(fetchProfileOrders());
       })
-      .catch(() => undefined);
+      .catch((error: { message?: string }) => {
+        if (!AUTH_ERROR.test(error.message ?? '')) return;
+        dispatch(clearOrderModal());
+        dispatch(resetSession());
+        void navigate('/login', { state: { from: location } });
+      });
   };
 
   const closeOrderModal = (): void => {
@@ -70,6 +84,7 @@ export const BurgerConstructor = (): React.JSX.Element | null => {
       orderRequest={orderRequest}
       constructorItems={constructorItems}
       orderModalData={orderModalData}
+      orderError={orderError}
       onOrderClick={onOrderClick}
       closeOrderModal={closeOrderModal}
     />

@@ -90,6 +90,11 @@ const userSlice = createSlice({
       state.authError = null;
       state.updateError = null;
     },
+    /* Сервер больше не принимает токены: забываем сессию без запроса на выход */
+    resetSession: (state) => {
+      clearTokens();
+      state.user = null;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -149,5 +154,5 @@ const userSlice = createSlice({
   },
 });
 
-export const { clearUserErrors } = userSlice.actions;
+export const { clearUserErrors, resetSession } = userSlice.actions;
 export const userReducer = userSlice.reducer;
