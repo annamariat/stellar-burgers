@@ -108,7 +108,7 @@
 
 2. Создать в корне файл `.env`:
 
-        BURGER_API_URL=https://norma.ffapi.ru/api
+        BURGER_API_URL=https://norma.education-services.ru/api
         # необязательно: номер счётчика Яндекс Метрики
         VITE_YANDEX_METRIKA_ID=
 
@@ -140,4 +140,4 @@
 
 ## API
 
-Сервер: `https://norma.ffapi.ru/api`. Все запросы описаны в `src/utils/burger-api.ts`.
+Сервер: `https://norma.education-services.ru/api`. Все запросы описаны в `src/utils/burger-api.ts`.
